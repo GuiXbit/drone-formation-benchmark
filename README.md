@@ -2,6 +2,8 @@
 
 Five integral consensus controllers guide a dispersed team into a pentagon under time-varying vertical uncertainty and acceleration noise. Each animation uses the same starting positions, ring graph and noise realization. The dotted pentagon marks the target. The trace below the drones shows the RMS formation error across the five edges.
 
+[Open the interactive flight gallery](https://guixbit.github.io/drone-formation-benchmark/)
+
 ### MAS-RLQR + I
 
 ![MAS-RLQR formation and RMS error over time](results/integral_formation.gif)
