@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Five-drone formation benchmark</title><link rel="stylesheet" href="gallery.css"></head><body>
+<header><a href="#flight">Formation benchmark</a><nav><a href="#performance">Results</a><a href="#reproduce">Reproduce</a></nav></header>
+<main><section id="flight"><h1>Five-drone formation <span>benchmark</span></h1><p class="intro">Five consensus controllers guide the same team into a pentagon under time-varying uncertainty and vertical acceleration noise.</p>
+<div class="viewer"><div class="screen"><img id="animation" src="results/integral_formation.gif" alt="MAS-RLQR + I formation animation"><button id="play" type="button">Show final frame</button></div><aside><h2>Controllers</h2><div class="choices"><button type="button" data-id="integral" aria-pressed="true">MAS-RLQR + I</button><button type="button" data-id="xu" aria-pressed="false">Xu et al. (2016)</button><button type="button" data-id="zhang" aria-pressed="false">Zhang et al. (2021)</button><button type="button" data-id="capone" aria-pressed="false">Capone et al. (2023)</button><button type="button" data-id="trindade" aria-pressed="false">Trindade et al. (2020)</button></div><p>The dotted pentagon marks the target. Follow the error trace beneath each flight.</p></aside></div></section>
+<section id="performance"><h2>Performance over 36 seconds</h2><div class="scroll"><table><thead><tr><th>Controller</th><th>Settling time (s)</th><th>Applied effort (m²/s³)</th><th>Final cost</th></tr></thead><tbody><tr><th>MAS-RLQR + I</th><td>4.80</td><td>45.9178</td><td>29402.5</td></tr><tr><th>Xu et al. (2016)</th><td>24.65</td><td>163.6395</td><td>46129.9</td></tr><tr><th>Zhang et al. (2021)</th><td>10.00</td><td>80.1053</td><td>40236.6</td></tr><tr><th>Capone et al. (2023)</th><td>11.05</td><td>98.7979</td><td>45727.9</td></tr><tr><th>Trindade et al. (2020)</th><td>21.65</td><td>37.6291</td><td>32333.3</td></tr></tbody></table></div><p>Settling requires the RMS error across the five edges to stay within 5 cm. Each method uses the same initial conditions and noise sequences.</p>
+<div class="figures"><a href="results/inter_agent_error.pdf"><img loading="lazy" src="results/inter_agent_error.png" alt="Formation error curves for all five controllers"><strong>Formation error ↗</strong></a><a href="results/control_action.pdf"><img loading="lazy" src="results/control_action.png" alt="Applied acceleration curves for all five controllers"><strong>Applied acceleration ↗</strong></a><a href="results/cumulative_control_effort.pdf"><img loading="lazy" src="results/cumulative_control_effort.png" alt="Cumulative effort curves for all five controllers"><strong>Cumulative effort ↗</strong></a></div></section>
+<section id="reproduce"><h2>Reproduce the benchmark</h2><p>In MATLAB, open the repository folder with Control System Toolbox, Image Processing Toolbox, YALMIP and SeDuMi on the path.</p><pre><code>results = simulate_drones("results","off");
+[metrics,synthesis] = summarize_benchmark();</code></pre><p><a href="results/simulation.mat" download>Download the saved run (.mat)</a> · <a href="results/benchmark_summary.md">Full benchmark table</a></p></section></main>
+<script>
+const choices = document.querySelectorAll('[data-id]');
+const animation = document.querySelector('#animation');
+const play = document.querySelector('#play');
+let selected = choices[0];
+let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function display() {
+  animation.src = 'results/' + selected.dataset.id + '_formation' + (still ? '_final.png' : '.gif');
+  animation.alt = selected.textContent + (still ? ' final formation' : ' formation animation');
+  play.textContent = still ? 'Play animation' : 'Show final frame';
+}
+for (const button of choices) button.addEventListener('click', () => {
+  selected.setAttribute('aria-pressed','false');
+  selected = button;
+  selected.setAttribute('aria-pressed','true');
+  display();
+});
+play.addEventListener('click', () => { still = !still; display(); });
+display();
+</script></body></html>
